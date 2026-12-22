@@ -1,0 +1,48 @@
+name: pr-gate
+# Closes pull requests from people who are not on the guest list.
+# It never checks out or runs code from the pull request.
+on:
+  workflow_call:
+    inputs:
+      guests:
+        description: GitHub logins that may open pull requests, separated by spaces
+        type: string
+        default: ''
+permissions: {}
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/github-script@v9
+        env:
+          # The team may open pull requests in every repository.
+          TEAM: oetiker zaucker moetiker mycrono samoser
+          GUESTS: ${{ inputs.guests }}
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const repo = context.repo;
+            const author = pr.user.login.toLowerCase();
+            // Only people and bots with write access can push a branch to this repository
+            // itself. This lets release and Dependabot pull requests through.
+            if (pr.head.repo && pr.head.repo.full_name === pr.base.repo.full_name) return;
+            const guests = (process.env.TEAM + ' ' + process.env.GUESTS)
+              .toLowerCase().split(/[\s,]+/).filter(Boolean);
+            if (guests.includes(author)) return;
+            const issues = `${context.payload.repository.html_url}/issues/new/choose`;
+            await github.rest.issues.createComment({
+              ...repo,
+              issue_number: pr.number,
+              body: [
+                `Thank you for your interest in this project, @${pr.user.login}.`,
+                '',
+                'This project does not take pull requests from the public, so this one was closed automatically. '
+                  + 'Code is easy to generate today. A precise bug report or a good idea is worth more to us.',
+                '',
+                `**Please [open an issue](${issues}) instead.** Describe the problem or the idea. `
+                  + 'If you have a fix, put the important part into the issue as a code block.',
+              ].join('\n'),
+            });
+            await github.rest.pulls.update({ ...repo, pull_number: pr.number, state: 'closed' });

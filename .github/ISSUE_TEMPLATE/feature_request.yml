@@ -1,0 +1,36 @@
+name: Feature request
+description: An idea that would make this project better
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This project does not take pull requests from the public. A good issue is the best way to help.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem do you want to solve?
+      description: Describe the situation in which you need this.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What is your idea?
+      description: How would it look to somebody who uses it?
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you solve it today?
+      description: Workarounds, or other tools that do this well.
+    validations:
+      required: false
+  - type: textarea
+    id: fix
+    attributes:
+      label: Suggested code
+      description: Optional. Paste the important part of your code between ``` lines, and say how you tested it.
+    validations:
+      required: false
